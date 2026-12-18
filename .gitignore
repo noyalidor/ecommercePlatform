@@ -4,6 +4,7 @@ store-frontend/node_modules/
 dist/
 store-backend/dist/
 store-frontend/dist/
+public/
 .pglite/
 build/
 coverage/
