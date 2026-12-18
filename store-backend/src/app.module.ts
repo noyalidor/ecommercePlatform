@@ -46,6 +46,7 @@ import { Address } from './addresses/entities/address.entity';
           username: configService.get('DB_USERNAME'),
           password: configService.get('DB_PASSWORD'),
           database: configService.get<string>('DB_NAME'),
+          schema: configService.get<string>('SCHEMA')?.trim() || 'public',
           entities,
           synchronize: false,
         };
