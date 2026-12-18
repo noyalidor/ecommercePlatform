@@ -62,8 +62,11 @@ async function bootstrap() {
     });
   }
 
-  const frontendDist = join(__dirname, '..', '..', 'store-frontend', 'dist');
-  if (existsSync(frontendDist)) {
+  const frontendDist = [
+    join(__dirname, '..', '..', 'store-frontend', 'dist'),
+    join(process.cwd(), 'store-frontend', 'dist'),
+  ].find((candidate) => existsSync(candidate));
+  if (frontendDist) {
     app.useStaticAssets(frontendDist);
     const server = app.getHttpAdapter().getInstance();
     const apiPrefixes = [

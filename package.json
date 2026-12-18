@@ -2,7 +2,14 @@
   "name": "bookstore",
   "private": true,
   "scripts": {
-    "build": "npm --prefix store-frontend install && npm --prefix store-frontend run build && npm --prefix store-backend install && npm --prefix store-backend run build && node scripts/migrate.mjs",
+    "build": "npm install && npm --prefix store-frontend install && npm --prefix store-frontend run build && npm --prefix store-backend install && npm --prefix store-backend run build && node scripts/migrate.mjs",
     "start": "node store-backend/dist/main.js"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.0.1",
+    "@nestjs/core": "^11.0.1",
+    "@nestjs/platform-express": "^11.0.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1"
   }
 }
