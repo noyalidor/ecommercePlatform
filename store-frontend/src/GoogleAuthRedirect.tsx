@@ -5,33 +5,47 @@ import { toast } from "react-toastify";
 
 const GoogleAuthRedirect = () => {
   const [searchParams] = useSearchParams();
-  const token = searchParams.get("token");
   const error = searchParams.get("error");
-  const userJson = searchParams.get("user");
   const signIn = useSignIn();
   const navigate = useNavigate();
 
   useEffect(() => {
     if (error === "user_not_found") {
       toast.error("No account found with your Google email.");
-      navigate("/auth"); // or open AuthDialog with `isSignUp: true`
+      navigate("/auth");
       return;
     }
 
-    if (token && userJson) {
-      const user = JSON.parse(decodeURIComponent(userJson));
-      signIn({
-        auth: { token, type: "Bearer" },
-        userState: user,
-      });
+    const token = document.cookie
+      .split(";")
+      .map((part) => part.trim())
+      .find((part) => part.startsWith("_auth="))
+      ?.slice("_auth=".length);
 
-      toast.success("Signed in with Google!");
-      navigate("/");
-    } else {
+    if (!token) {
       toast.error("Google login failed");
       navigate("/auth");
+      return;
     }
-  }, [token, error]);
+
+    fetch("/users/details", { credentials: "include" })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error("profile");
+        }
+        const user = await response.json();
+        signIn({
+          auth: { token: decodeURIComponent(token), type: "Bearer" },
+          userState: { email: user.email, role: user.role },
+        });
+        toast.success("Signed in with Google!");
+        navigate("/");
+      })
+      .catch(() => {
+        toast.error("Google login failed");
+        navigate("/auth");
+      });
+  }, [error, navigate, signIn]);
 
   return null;
 };

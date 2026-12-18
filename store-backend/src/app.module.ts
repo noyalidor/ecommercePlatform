@@ -2,7 +2,7 @@ import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { TypeOrmModule } from '@nestjs/typeorm';
+import { TypeOrmModule, TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { UsersModule } from './users/users.module';
 import { User } from './users/entities/user.entity';
 import { GenresModule } from './genres/genres.module';
@@ -28,17 +28,28 @@ import { Address } from './addresses/entities/address.entity';
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        host: configService.get('DB_HOST'),
-        port: configService.get('DB_PORT'),
-        username: configService.get('DB_USERNAME'),
-        password: configService.get('DB_PASSWORD'),
-        database: configService.get('DB_NAME'),
-        schema: configService.get('SCHEMA'),
-        entities: [User, Genre, Category, Book, OrderItem, Order, CartItem,Address],
-        synchronize: false,
-      }),
+      useFactory: (configService: ConfigService): TypeOrmModuleOptions => {
+        const databaseUrl = configService.get<string>('DATABASE_URL')?.trim();
+        const entities = [User, Genre, Category, Book, OrderItem, Order, CartItem, Address];
+        if (databaseUrl) {
+          return {
+            type: 'postgres' as const,
+            url: databaseUrl,
+            entities,
+            synchronize: false,
+          };
+        }
+        return {
+          type: 'postgres' as const,
+          host: configService.get('DB_HOST'),
+          port: Number(configService.get('DB_PORT') ?? 5432),
+          username: configService.get('DB_USERNAME'),
+          password: configService.get('DB_PASSWORD'),
+          database: configService.get<string>('DB_NAME'),
+          entities,
+          synchronize: false,
+        };
+      },
     }),
     UsersModule,
     GenresModule,

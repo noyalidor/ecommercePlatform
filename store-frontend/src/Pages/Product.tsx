@@ -30,7 +30,7 @@ const Product = () => {
   const { getItemQuantity, increaseCartQuantity } = useShoppingCart();
   const productId = searchParams.get("productId");
   const { data: book, isFetching } = useQuery({
-    queryFn: async () => await bookService.getBookById(+productId),
+    queryFn: async () => await bookService.getBookById(+(productId ?? 0)),
     queryKey: [`book`, productId],
   });
   const handleQuantityIncrease = () => {

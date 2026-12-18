@@ -40,7 +40,7 @@ export const useShoppingCart = () => {
 export const ShoppingCartProvider = ({ children }: { children: ReactNode }) => {
   const { isAuthenticated, openAuthDialog } = useAuthStatus();
   const queryClient = useQueryClient();
-  const { data: cartItems = [] } = useQuery({
+  const { data: cartItems = [] } = useQuery<CartItem[]>({
     queryFn: async () => await cartItemService.getUserCart(),
     queryKey: ["cart"],
     enabled: isAuthenticated,

@@ -1,0 +1,8 @@
+{
+  "name": "bookstore",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix store-frontend install && npm --prefix store-frontend run build && npm --prefix store-backend install && npm --prefix store-backend run build && node scripts/migrate.mjs",
+    "start": "node store-backend/dist/main.js"
+  }
+}

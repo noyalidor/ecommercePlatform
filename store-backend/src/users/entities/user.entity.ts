@@ -22,7 +22,7 @@ export class User {
   @Exclude()
   password: string;
 
-  @Column({ type: 'enum', enum: Role, default: Role.User })
+  @Column({ type: 'varchar', default: Role.User })
   role: Role;
 
   @OneToMany(() => Order, (order) => order.costumer)

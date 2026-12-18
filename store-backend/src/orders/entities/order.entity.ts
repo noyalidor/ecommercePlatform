@@ -25,10 +25,10 @@ export class Order {
   @Column({ name: 'phone_number' })
   phoneNumber: string;
 
-  @Column({ name: 'created_at', type: 'time without time zone' })
+  @Column({ name: 'created_at', type: 'timestamptz', default: () => 'now()' })
   createdAt: Date;
 
-  @Column({ type: 'enum', enum: OrderStatus, default: OrderStatus.Pending })
+  @Column({ type: 'varchar', default: OrderStatus.Pending })
   status: OrderStatus;
 
   @Column({ type: 'numeric' })

@@ -24,7 +24,7 @@ export const store = createStore({
   authName: "_auth",
   authType: "cookie",
   cookieDomain: window.location.hostname,
-  cookieSecure: false,
+  cookieSecure: window.location.protocol === "https:",
 });
 
 function App() {

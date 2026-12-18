@@ -66,14 +66,28 @@ export class UsersController {
     return user;
   }
 
+  @UseGuards(AuthGuard)
   @Patch(':id')
-  updateUser(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
+  updateUser(
+    @Request() req,
+    @Param('id') id: string,
+    @Body() updateUserDto: UpdateUserDto,
+  ) {
+    if (req.user.role !== Role.Admin && req.user.sub !== +id) {
+      throw new NotFoundException('User not found');
+    }
+    if (req.user.role !== Role.Admin) {
+      delete updateUserDto.role;
+    }
     return this.usersService.updateUser(+id, updateUserDto);
   }
 
-  
+  @UseGuards(AuthGuard)
   @Delete(':id')
-  deleteUser(@Param('id') id: string) {
+  deleteUser(@Request() req, @Param('id') id: string) {
+    if (req.user.role !== Role.Admin && req.user.sub !== +id) {
+      throw new NotFoundException('User not found');
+    }
     return this.usersService.deleteUser(+id);
   }
 }

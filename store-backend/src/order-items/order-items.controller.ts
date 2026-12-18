@@ -9,11 +9,18 @@ import {
   UsePipes,
   ValidationPipe,
   NotFoundException,
+  UseGuards,
 } from '@nestjs/common';
 import { OrderItemsService } from './order-items.service';
 import { CreateOrderItemDto } from './dto/create-order-item.dto';
 import { UpdateOrderItemDto } from './dto/update-order-item.dto';
+import { AuthGuard } from 'src/auth/guards/auth.guards';
+import { RolesGuard } from 'src/auth/guards/role.guards';
+import { Roles } from 'src/auth/decorators/role.decorator';
+import { Role } from 'src/users/role.enum';
 
+@UseGuards(AuthGuard, RolesGuard)
+@Roles(Role.Admin)
 @Controller('order-items')
 export class OrderItemsController {
   constructor(private readonly orderItemsService: OrderItemsService) {}

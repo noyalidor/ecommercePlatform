@@ -7,7 +7,7 @@ import DialogContentText from "@mui/material/DialogContentText";
 import DialogTitle from "@mui/material/DialogTitle";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Dispatch, FC, SetStateAction } from "react";
 import { authService } from "../../Services/auth.service";
 import { useMutation } from "@tanstack/react-query";
@@ -29,7 +29,15 @@ const AuthDialog: FC<AuthDialogProps> = ({
   setIsAuthenticated,
 }) => {
   const [isSignUp, setIsSignUp] = useState(false);
+  const [googleEnabled, setGoogleEnabled] = useState(false);
   const signIn = useSignIn();
+
+  useEffect(() => {
+    fetch("/auth/providers")
+      .then((response) => response.json())
+      .then((data) => setGoogleEnabled(Boolean(data.google)))
+      .catch(() => setGoogleEnabled(false));
+  }, []);
 
   const signInMutation = useMutation({
     mutationFn: async ({
@@ -268,7 +276,7 @@ const AuthDialog: FC<AuthDialogProps> = ({
             </Typography>
           </Box>
 
-          {!isSignUp && (
+          {!isSignUp && googleEnabled && (
             <Box
               sx={{
                 fontFamily: "poppins",
@@ -281,7 +289,7 @@ const AuthDialog: FC<AuthDialogProps> = ({
               <GoogleButton
                 type="light"
                 onClick={() => {
-                  window.location.href = "http://localhost:3000/auth";
+                  window.location.href = "/auth/google";
                 }}
               />
             </Box>

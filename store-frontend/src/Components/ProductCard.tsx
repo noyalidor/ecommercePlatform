@@ -75,7 +75,9 @@ const ProductCard: FC<ProductCardProps> = ({
 
         <Tooltip title="Delete Book" arrow>
           <IconButton
-            onClick={() => handleDelete(book?.id)}
+            onClick={() => {
+              if (book.id) handleDelete(book.id);
+            }}
             sx={{
               backgroundColor: "error.main",
               color: "white",

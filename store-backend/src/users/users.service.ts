@@ -5,6 +5,7 @@ import { Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { encodePassword } from 'src/utils/bcrypt';
+import { Role } from './role.enum';
 
 @Injectable()
 export class UsersService {
@@ -17,6 +18,7 @@ export class UsersService {
     const user = await this.userRepository.create({
       ...createUserDto,
       password,
+      role: Role.User,
     });
     
     return await this.userRepository.save(user);
@@ -43,6 +45,9 @@ export class UsersService {
       throw new NotFoundException();
     }
 
+    if (updateUserDto.password) {
+      updateUserDto.password = encodePassword(updateUserDto.password);
+    }
     Object.assign(user, updateUserDto);
     return await this.userRepository.save(user);
   }

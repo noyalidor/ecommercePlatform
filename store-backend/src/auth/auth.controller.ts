@@ -11,14 +11,37 @@ import {
   ValidationPipe,
   UnauthorizedException,
   Res,
+  CanActivate,
+  ExecutionContext,
+  Injectable,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { SignInDto } from './dto/sign-in.dto';
 import { AuthGuard } from './guards/auth.guards';
 import { AuthGuard as PassportAuthGuard } from '@nestjs/passport';
+import { googleEnabled } from './google-enabled';
+import { Response } from 'express';
+
+@Injectable()
+class GoogleConfiguredGuard implements CanActivate {
+  canActivate(context: ExecutionContext): boolean {
+    if (googleEnabled) {
+      return true;
+    }
+    const response = context.switchToHttp().getResponse<Response>();
+    response.redirect('/auth?google=unavailable');
+    return false;
+  }
+}
+
 @Controller('auth')
 export class AuthController {
   constructor(private authService: AuthService) {}
+
+  @Get('providers')
+  providers() {
+    return { google: googleEnabled };
+  }
 
   @HttpCode(HttpStatus.OK)
   @UsePipes(new ValidationPipe())
@@ -39,27 +62,29 @@ export class AuthController {
     return req.user;
   }
 
-  @Get('')
-  @UseGuards(PassportAuthGuard('google'))
+  @Get('google')
+  @UseGuards(GoogleConfiguredGuard, PassportAuthGuard('google'))
   async googleAuth() {
     // Redirect to Google
   }
 
   @Get('google-redirect')
-  @UseGuards(PassportAuthGuard('google'))
-  async googleAuthRedirect(@Request() req, @Res() res) {
+  @UseGuards(GoogleConfiguredGuard, PassportAuthGuard('google'))
+  async googleAuthRedirect(@Request() req, @Res() res: Response) {
     const user = await this.authService.findGoogleUser(req.user.email);
     if (!user) {
-      return res.redirect(
-        `http://localhost:5173/auth/google/callback?error=user_not_found`,
-      );
+      return res.redirect('/auth/google/callback?error=user_not_found');
     }
     const result = await this.authService.googleSignIn(user);
+    const secure = req.secure || req.headers['x-forwarded-proto'] === 'https';
 
-    const encodeUser = encodeURIComponent(JSON.stringify(result.user));
+    res.cookie('_auth', result.access_token, {
+      httpOnly: false,
+      sameSite: 'lax',
+      secure,
+      path: '/',
+    });
 
-    return res.redirect(
-      `http://localhost:5173/auth/google/callback?token=${result.access_token}&user=${encodeUser}`,
-    );
+    return res.redirect('/auth/google/callback');
   }
 }

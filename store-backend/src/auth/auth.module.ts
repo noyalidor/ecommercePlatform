@@ -5,7 +5,7 @@ import { UsersModule } from 'src/users/users.module';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { GoogleStrategy } from './strategies/google.strategy';
-
+import { googleEnabled } from './google-enabled';
 
 @Module({
   imports: [
@@ -22,7 +22,7 @@ import { GoogleStrategy } from './strategies/google.strategy';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, GoogleStrategy],
+  providers: [AuthService, ...(googleEnabled ? [GoogleStrategy] : [])],
   exports: [AuthService, JwtModule],
 })
 export class AuthModule {}

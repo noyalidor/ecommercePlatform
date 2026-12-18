@@ -11,7 +11,7 @@ export class CreateOrderDto {
 
   @IsOptional()
   @IsString()
-  status: OrderStatus;
+  status?: OrderStatus;
 
   @IsString()
   phoneNumber: string;

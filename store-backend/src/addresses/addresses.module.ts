@@ -4,9 +4,10 @@ import { AddressesController } from './addresses.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Order } from 'src/orders/entities/order.entity';
 import { Address } from './entities/address.entity';
+import { AuthModule } from 'src/auth/auth.module';
 
 @Module({
-  imports:[TypeOrmModule.forFeature([Address,Order])],
+  imports:[TypeOrmModule.forFeature([Address,Order]), AuthModule],
   controllers: [AddressesController],
   providers: [AddressesService],
 })
