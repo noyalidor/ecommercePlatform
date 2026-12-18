@@ -23,7 +23,11 @@ export class CartItemsService {
       );
     }
 
-    return this.cartItemRepository.insert({...createCartItemDto, userId});
+    return this.cartItemRepository.insert({
+      bookId,
+      quantity,
+      userId,
+    });
   }
 
   findAll() {
@@ -49,7 +53,7 @@ export class CartItemsService {
       return null;
     }
 
-    Object.assign(cartItem, updateCartItemDto);
+    cartItem.quantity = updateCartItemDto.quantity;
     return await this.cartItemRepository.save(cartItem);
   }
 

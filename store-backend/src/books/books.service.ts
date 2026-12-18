@@ -15,7 +15,7 @@ export class BooksService {
   ) {}
 
   async addNewBook(createBookDto: CreateBookDto) {
-    return await this.bookRepository.save(createBookDto);
+    return await this.bookRepository.save(this.toBookFields(createBookDto));
   }
 
   async getAllBooks() {
@@ -38,8 +38,21 @@ export class BooksService {
       throw new NotFoundException();
     }
 
-    Object.assign(book, updateBookDto);
+    Object.assign(book, this.toBookFields(updateBookDto));
     return await this.bookRepository.save(book);
+  }
+
+  private toBookFields(dto: CreateBookDto | UpdateBookDto) {
+    const categoryId = dto.categoryId ?? dto.category?.id ?? dto.ageCategoryId;
+    return {
+      ...(dto.title !== undefined ? { title: dto.title } : {}),
+      ...(dto.author !== undefined ? { author: dto.author } : {}),
+      ...(dto.description !== undefined ? { description: dto.description } : {}),
+      ...(dto.price !== undefined ? { price: dto.price } : {}),
+      ...(dto.imageUrl !== undefined ? { imageUrl: dto.imageUrl } : {}),
+      ...(categoryId !== undefined ? { categoryId } : {}),
+      ...(dto.genres !== undefined ? { genres: dto.genres } : {}),
+    };
   }
 
   async removeBook(id: number) {

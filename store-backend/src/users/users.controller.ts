@@ -79,7 +79,11 @@ export class UsersController {
     if (req.user.role !== Role.Admin) {
       delete updateUserDto.role;
     }
-    return this.usersService.updateUser(+id, updateUserDto);
+    return this.usersService.updateUser(
+      +id,
+      updateUserDto,
+      req.user.role === Role.Admin,
+    );
   }
 
   @UseGuards(AuthGuard)

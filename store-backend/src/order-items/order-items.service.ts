@@ -46,7 +46,12 @@ export class OrderItemsService {
       throw new NotFoundException("Order item not found");
     }
 
-    Object.assign(orderItem, updateOrderItemDto);
+    if (updateOrderItemDto.quantity !== undefined) {
+      orderItem.quantity = updateOrderItemDto.quantity;
+    }
+    if (updateOrderItemDto.price !== undefined) {
+      orderItem.price = updateOrderItemDto.price;
+    }
     return await this.orderItemRepository.save(orderItem);
   }
 

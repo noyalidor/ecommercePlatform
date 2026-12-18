@@ -32,6 +32,8 @@ export class CreateOrderDto {
   @IsString()
   deliveryMethod: string;
 
+
+
   @IsString()
   paymentMethod: string;
 

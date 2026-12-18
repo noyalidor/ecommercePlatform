@@ -1,3 +1,4 @@
+import { Type } from "class-transformer";
 import { IsInt, IsString } from "class-validator";
 
 export class CreateAddressDto {
@@ -7,6 +8,7 @@ export class CreateAddressDto {
   @IsString()
   city: string;
 
+  @Type(() => Number)
   @IsInt()
   zipCode: number;
 

@@ -17,6 +17,9 @@ export class Address {
   @Column()
   country: string;
 
+  @Column({ name: 'user_id', type: 'integer', nullable: true })
+  userId: number | null;
+
   @OneToMany(() => Order, (order) => order.address)
   orders: Order[];
 }

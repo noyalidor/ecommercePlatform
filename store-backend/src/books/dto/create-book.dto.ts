@@ -13,16 +13,26 @@ export class CreateBookDto {
   @IsString()
   description?: string;
 
+  @Type(() => Number)
   @IsNumber()
   @IsPositive()
   price: number;
 
   @IsOptional()
+  @IsString()
   imageUrl?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsPositive()
+  categoryId?: number;
 
   @IsOptional()
   @IsPositive()
   ageCategoryId?: number;
+
+  @IsOptional()
+  category?: { id?: number };
 
   @IsOptional()
   genres?: Pick<Genre, 'id'>[];

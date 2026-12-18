@@ -14,21 +14,20 @@ export class UsersService {
     private readonly userRepository: Repository<User>,
   ) {}
   async registerNewUser(createUserDto: CreateUserDto): Promise<User> {
-    const password = encodePassword(createUserDto.password);
-    const user = await this.userRepository.create({
-      ...createUserDto,
-      password,
+    const user = this.userRepository.create({
+      firstName: createUserDto.firstName,
+      lastName: createUserDto.lastName,
+      email: createUserDto.email,
+      password: encodePassword(createUserDto.password),
       role: Role.User,
     });
-    
+
     return await this.userRepository.save(user);
   }
 
   async getAllUsers() {
     return await this.userRepository.find();
   }
-
-
 
   async getUserById(id: number) {
     return await this.userRepository.findOne({ where: { id } });
@@ -38,17 +37,29 @@ export class UsersService {
     return await this.userRepository.findOne({ where: { email } });
   }
 
-  async updateUser(id: number, updateUserDto: UpdateUserDto) {
+  async updateUser(id: number, updateUserDto: UpdateUserDto, allowRoleChange = false) {
     const user = await this.userRepository.findOne({ where: { id } });
 
     if (!user) {
       throw new NotFoundException();
     }
 
-    if (updateUserDto.password) {
-      updateUserDto.password = encodePassword(updateUserDto.password);
+    if (updateUserDto.firstName !== undefined) {
+      user.firstName = updateUserDto.firstName;
     }
-    Object.assign(user, updateUserDto);
+    if (updateUserDto.lastName !== undefined) {
+      user.lastName = updateUserDto.lastName;
+    }
+    if (updateUserDto.email !== undefined) {
+      user.email = updateUserDto.email;
+    }
+    if (updateUserDto.password) {
+      user.password = encodePassword(updateUserDto.password);
+    }
+    if (allowRoleChange && updateUserDto.role) {
+      user.role = updateUserDto.role;
+    }
+
     return await this.userRepository.save(user);
   }
 

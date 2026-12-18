@@ -1,6 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { Logger } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { join } from 'path';
 import { randomBytes } from 'crypto';
@@ -49,6 +49,12 @@ async function bootstrap() {
   await ensureJwtSecret();
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   app.useLogger(new Logger());
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      transform: true,
+    }),
+  );
   if (process.env.FRONTEND_URL) {
     app.enableCors({
       origin: process.env.FRONTEND_URL,
